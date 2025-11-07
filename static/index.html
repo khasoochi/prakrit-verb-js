@@ -421,7 +421,7 @@ footer {
 
   <div class="container">
     <div class="form-card">
-      <form id="form">
+      <form id="form" onsubmit="return false;">
         <div class="form-group">
           <label for="word">Enter Verb Root (Devanagari or Harvard-Kyoto):</label>
           <input type="text" id="word" name="word" required autocomplete="off" spellcheck="false">
@@ -580,7 +580,7 @@ footer {
 
         // Try to match multi-character sequences (longest first)
         for (let len = 3; len >= 2; len--) {
-          const substr = text.substr(i, len);
+          const substr = text.substring(i, i + len);
 
           // Check if it's a consonant followed by 'h' (aspirated)
           if (len === 2 && hkToDevaMap[substr]) {
@@ -591,7 +591,7 @@ footer {
             if (nextIdx < text.length && text[nextIdx] !== 'a') {
               // Check for vowel matra
               for (let vlen = 3; vlen >= 1; vlen--) {
-                const vsubstr = text.substr(nextIdx, vlen);
+                const vsubstr = text.substring(nextIdx, nextIdx + vlen);
                 if (vowelMatras[vsubstr]) {
                   result += vowelMatras[vsubstr];
                   i = nextIdx + vlen;
@@ -626,7 +626,7 @@ footer {
             // Check for vowel matra
             let vowelFound = false;
             for (let vlen = 3; vlen >= 1; vlen--) {
-              const vsubstr = text.substr(nextIdx, vlen);
+              const vsubstr = text.substring(nextIdx, nextIdx + vlen);
               if (vowelMatras[vsubstr]) {
                 result += vowelMatras[vsubstr];
                 i = nextIdx + vlen;
