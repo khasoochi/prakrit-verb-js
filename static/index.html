@@ -6,7 +6,6 @@
   <title>Prakrit Verb Conjugation</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&family=Playfair+Display:wght@400;700&family=Lora:wght@400;500;600&display=swap">
-  <script src="https://unpkg.com/@indic-transliteration/sanscript@2.0.3/sanscript.js"></script>
   <style>
     :root {
   --primary: #8b5a2b;
@@ -511,7 +510,34 @@ footer {
     const SHAURASENI = 'shauraseni';
     const MAGADHI = 'magadhi';
 
-    // Transliteration functions using sanscript.js
+    // Harvard-Kyoto to Devanagari transliteration mappings
+    const hkToDevaMap = {
+      // Vowels
+      'A': 'आ', 'I': 'ई', 'U': 'ऊ', 'R': 'ऋ', 'RR': 'ॠ', 'lR': 'ऌ', 'lRR': 'ॡ',
+      'e': 'ए', 'ai': 'ऐ', 'o': 'ओ', 'au': 'औ',
+      'a': 'अ', 'i': 'इ', 'u': 'उ',
+      // Consonants
+      'k': 'क', 'kh': 'ख', 'g': 'ग', 'gh': 'घ', 'G': 'ङ',
+      'c': 'च', 'ch': 'छ', 'j': 'ज', 'jh': 'झ', 'J': 'ञ',
+      'T': 'ट', 'Th': 'ठ', 'D': 'ड', 'Dh': 'ढ', 'N': 'ण',
+      't': 'त', 'th': 'थ', 'd': 'द', 'dh': 'ध', 'n': 'न',
+      'p': 'प', 'ph': 'फ', 'b': 'ब', 'bh': 'भ', 'm': 'म',
+      'y': 'य', 'r': 'र', 'l': 'ल', 'v': 'व',
+      'z': 'ज़', 'S': 'ष', 's': 'स', 'h': 'ह',
+      // Special characters
+      'M': 'ं', 'H': 'ः', '_': '',
+      // Vowel marks (matras)
+      '\u0A': 'ा', '\u0I': 'ी', '\u0U': 'ू', '\u0R': 'ृ', '\u0RR': 'ॄ',
+      '\u0e': 'े', '\u0ai': 'ै', '\u0o': 'ो', '\u0au': 'ौ',
+      '\u0i': 'ि', '\u0u': 'ु'
+    };
+
+    const devaToHkMap = {};
+    for (const [hk, deva] of Object.entries(hkToDevaMap)) {
+      if (hk !== '_') devaToHkMap[deva] = hk;
+    }
+
+    // Transliteration functions
     function detectScript(text) {
       const devanagariPattern = /[\u0900-\u097F]/;
       if (devanagariPattern.test(text)) {
@@ -521,12 +547,135 @@ footer {
     }
 
     function transliterate(text, fromScript, toScript) {
-      if (fromScript === 'devanagari' && toScript === 'hk') {
-        return Sanscript.t(text, 'devanagari', 'hk');
-      } else if (fromScript === 'hk' && toScript === 'devanagari') {
-        return Sanscript.t(text, 'hk', 'devanagari');
+      if (fromScript === toScript) return text;
+
+      if (fromScript === 'hk' && toScript === 'devanagari') {
+        return hkToDevanagari(text);
+      } else if (fromScript === 'devanagari' && toScript === 'hk') {
+        return devanagariToHk(text);
       }
       return text;
+    }
+
+    function hkToDevanagari(text) {
+      const vowels = 'aAiIuUeEoORlL';
+      const consonants = 'kgGcjJTDNtdnpbmyrlvzSsh';
+      const vowelMatras = {
+        'A': 'ा', 'i': 'ि', 'I': 'ी', 'u': 'ु', 'U': 'ू',
+        'R': 'ृ', 'RR': 'ॄ', 'lR': 'ॢ', 'lRR': 'ॣ',
+        'e': 'े', 'ai': 'ै', 'o': 'ो', 'au': 'ौ'
+      };
+
+      let result = '';
+      let i = 0;
+
+      while (i < text.length) {
+        let matched = false;
+
+        // Special handling for underscore (removes inherent 'a')
+        if (text[i] === '_') {
+          i++;
+          continue;
+        }
+
+        // Try to match multi-character sequences (longest first)
+        for (let len = 3; len >= 2; len--) {
+          const substr = text.substr(i, len);
+
+          // Check if it's a consonant followed by 'h' (aspirated)
+          if (len === 2 && hkToDevaMap[substr]) {
+            result += hkToDevaMap[substr];
+
+            // Check if next character is a vowel (add matra) or consonant (add virama)
+            const nextIdx = i + len;
+            if (nextIdx < text.length && text[nextIdx] !== 'a') {
+              // Check for vowel matra
+              for (let vlen = 3; vlen >= 1; vlen--) {
+                const vsubstr = text.substr(nextIdx, vlen);
+                if (vowelMatras[vsubstr]) {
+                  result += vowelMatras[vsubstr];
+                  i = nextIdx + vlen;
+                  matched = true;
+                  break;
+                }
+              }
+              if (!matched && consonants.includes(text[nextIdx])) {
+                result += '्'; // Add virama
+                i = nextIdx;
+                matched = true;
+              }
+            } else {
+              i = nextIdx;
+              if (text[nextIdx] === 'a') i++; // Skip the inherent 'a'
+              matched = true;
+            }
+            break;
+          }
+        }
+
+        if (matched) continue;
+
+        // Single character consonant
+        const char = text[i];
+        if (hkToDevaMap[char] && consonants.includes(char)) {
+          result += hkToDevaMap[char];
+
+          // Check if next character is a vowel (not 'a') or consonant
+          const nextIdx = i + 1;
+          if (nextIdx < text.length && text[nextIdx] !== 'a') {
+            // Check for vowel matra
+            let vowelFound = false;
+            for (let vlen = 3; vlen >= 1; vlen--) {
+              const vsubstr = text.substr(nextIdx, vlen);
+              if (vowelMatras[vsubstr]) {
+                result += vowelMatras[vsubstr];
+                i = nextIdx + vlen;
+                vowelFound = true;
+                break;
+              }
+            }
+            if (!vowelFound && consonants.includes(text[nextIdx])) {
+              result += '्'; // Add virama
+              i = nextIdx;
+            } else if (!vowelFound) {
+              i = nextIdx;
+            }
+          } else {
+            i = nextIdx;
+            if (text[nextIdx] === 'a') i++; // Skip the inherent 'a'
+          }
+        }
+        // Independent vowel
+        else if (hkToDevaMap[char] && vowels.includes(char)) {
+          result += hkToDevaMap[char];
+          i++;
+        }
+        // Other characters (numbers, punctuation, etc.)
+        else {
+          result += char;
+          i++;
+        }
+      }
+
+      return result;
+    }
+
+    function devanagariToHk(text) {
+      let result = '';
+      let i = 0;
+
+      while (i < text.length) {
+        const char = text[i];
+
+        if (devaToHkMap[char]) {
+          result += devaToHkMap[char];
+        } else {
+          result += char;
+        }
+        i++;
+      }
+
+      return result;
     }
 
     // Generate present tense forms
