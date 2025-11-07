@@ -1,0 +1,23 @@
+{
+  "name": "prakrit-verb-conjugation",
+  "version": "1.0.0",
+  "description": "Prakrit verb conjugation generator - static website",
+  "scripts": {
+    "build": "browserify static/app.js -o static/bundle.js",
+    "serve": "python3 -m http.server 8000 --directory static"
+  },
+  "keywords": [
+    "prakrit",
+    "sanskrit",
+    "linguistics",
+    "conjugation"
+  ],
+  "author": "Vyom A. Shah",
+  "license": "MIT",
+  "dependencies": {
+    "@indic-transliteration/sanscript": "^2.0.0"
+  },
+  "devDependencies": {
+    "browserify": "^17.0.0"
+  }
+}
