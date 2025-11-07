@@ -16,7 +16,7 @@ This is a fully static HTML/CSS/JavaScript version of the Prakrit Verb Conjugati
 
 - **HTML5/CSS3**: Modern responsive design
 - **Vanilla JavaScript**: No frameworks required
-- **Sanscript.js**: For Devanagari ↔ Harvard-Kyoto transliteration (loaded from CDN)
+- **Custom Transliteration Engine**: Built-in Harvard-Kyoto ↔ Devanagari transliteration (no external dependencies)
 - **Font Awesome**: Icons (loaded from CDN)
 - **Google Fonts**: Noto Sans Devanagari, Playfair Display, Lora (loaded from CDN)
 
@@ -86,7 +86,15 @@ aws s3 sync static/ s3://your-bucket-name/ --acl public-read
 
 ### Transliteration
 
-The application uses the `@indic-transliteration/sanscript` library (loaded via CDN) to convert between Devanagari and Harvard-Kyoto scripts. The conversion follows standard Indological transliteration conventions.
+The application uses a custom-built transliteration engine to convert between Devanagari and Harvard-Kyoto scripts. The engine handles:
+- Consonant-vowel combinations with proper matras (vowel marks)
+- Aspirated consonants (kh, gh, ch, jh, th, dh, ph, bh, etc.)
+- Independent vowels vs dependent vowel matras
+- Virama (halant) for consonant clusters
+- Special characters (anusvara ं, visarga ः)
+- The underscore character for removing inherent 'a' sound
+
+The conversion follows standard Harvard-Kyoto transliteration conventions used in Indological studies.
 
 ### Conjugation Engine
 
@@ -122,19 +130,17 @@ All modern browsers with ES6 support are compatible.
 ## Offline Usage
 
 The application requires an internet connection on first load to fetch:
-- Sanscript.js library
 - Font Awesome icons
 - Google Fonts
 
-To make it fully offline-capable, you would need to:
-1. Download and include these libraries locally
-2. Update the `<script>` and `<link>` tags to point to local files
+The transliteration engine is built-in and works offline. To make the entire application fully offline-capable, you would need to:
+1. Download Font Awesome and Google Fonts locally
+2. Update the `<link>` tags to point to local files
 
 ## Credits
 
 - **Original Application**: Created by [Vyom A. Shah](https://svyoma.github.io/about)
-- **Flask to Static Port**: Maintains all original functionality
-- **Sanscript.js**: [@indic-transliteration](https://github.com/sanskrit-coders/sanscript.js)
+- **Flask to Static Port**: Maintains all original functionality with custom transliteration engine
 
 ## License
 
